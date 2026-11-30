@@ -15,6 +15,20 @@ Small kirana shopkeepers in India give goods on credit all day, relying on paper
 
 ---
 
+## 🐳 One-Command Docker Setup
+You can run the entire application with a single command:
+```bash
+docker compose up
+```
+Or with standard Docker:
+```bash
+docker build -t bolo-khata .
+docker run -p 8080:80 bolo-khata
+```
+Then visit: **`http://localhost:8080`**
+
+---
+
 ## 🚀 Quick Start (Running Locally on Windows)
 
 The Web Speech API requires either `localhost` or an `https://` secure context to access the microphone without security blocks.
