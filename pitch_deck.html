@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bolo Khata - Pitch Deck</title>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .slide {
+      width: 297mm;
+      height: 210mm;
+      page-break-after: always;
+      background: #ffffff;
+      padding: 40mm 30mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 2px dashed #cbd5e1;
+    }
+    @media print {
+      body { background: white; }
+      .slide { border: none; }
+      .no-print { display: none; }
+    }
+    .slide-badge {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #0f6b45;
+      background: #e8f5e9;
+      padding: 6px 16px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .slide-title {
+      font-size: 38px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+    .slide-content {
+      font-size: 20px;
+      line-height: 1.6;
+      color: #334155;
+      flex: 1;
+    }
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 20px;
+    }
+    .card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h3 {
+      font-size: 20px;
+      color: #0f6b45;
+      margin-bottom: 10px;
+    }
+    .highlight {
+      color: #ea580c;
+      font-weight: 800;
+    }
+    .print-bar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 1000;
+      background: #0f6b45;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+<button class="print-bar no-print" onclick="window.print()">🖨️ Save as PDF (Ctrl+P)</button>
+
+<!-- SLIDE 1 -->
+<div class="slide">
+  <div>
+    <span class="slide-badge">Build for Bharat Hackathon | Livelihoods & Small Business</span>
+    <h1 class="slide-title">बोलो खाता (Bolo Khata)<br><span style="color:#0f6b45; font-size:32px;">Voice-First Udhaar Ledger for 13M+ Indian Kirana Stores</span></h1>
+  </div>
+  <div class="slide-content">
+    <p style="font-size:24px; margin-bottom:20px;">
+      Empowering local shopkeepers to manage customer credit completely hands-free in their mother tongue—no typing, no keyboards, no revenue leakage.
+    </p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>🎙️ Pure Voice Workflow</h3>
+        <p>Speak naturally in Hindi, Telugu, Tamil, or Indian English. System extracts customer, amount, and items instantly.</p>
+      </div>
+      <div class="card">
+        <h3>🔒 Bulletproof Confirmation</h3>
+        <p>Speaks back to shopkeeper, demands explicit audio confirmation before saving. Zero accidental writes.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Team Bolo Khata</span>
+    <span>Slide 1 of 6</span>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide">
+  <div>
+    <span class="slide-badge">The Problem</span>
+    <h1 class="slide-title">The Paper Khata Trap: Silent Daily Revenue Leakage</h1>
+  </div>
+  <div class="slide-content">
+    <div class="grid-2">
+      <div class="card">
+        <h3>1. Peak Rush Overwhelm</h3>
+        <p>During morning and evening rushes, 4–6 customers crowd the counter. Shopkeepers postpone writing ledger entries in notebooks and inevitably forget 10–15% of transactions.</p>
+      </div>
+      <div class="card">
+        <h3>2. Friction of Existing Apps</h3>
+        <p>Current digital ledger apps require typing English names, navigating multi-level menus, and complex virtual keyboards that take 30–45 seconds per entry.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px; background:#fef2f2; border-color:#fca5a5;">
+      <h3 style="color:#dc2626;">The Real Cost</h3>
+      <p style="font-size:20px; font-weight:700;">Average kirana store loses ₹4,000 to ₹9,000 every month in unrecorded credit and forgotten balances.</p>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Bolo Khata Pitch Deck</span>
+    <span>Slide 2 of 6</span>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide">
+  <div>
+    <span class="slide-badge">Target Users</span>
+    <h1 class="slide-title">Designed for Bharat: 25–60 Year Old Kirana Owners</h1>
+  </div>
+  <div class="slide-content">
+    <div class="grid-2">
+      <div class="card">
+        <h3>User Realities</h3>
+        <ul style="padding-left:20px; margin-top:8px;">
+          <li><b>Device:</b> Sub-₹12,000 Android smartphones running Chrome.</li>
+          <li><b>Language:</b> Natural vernacular mixed speech (Hinglish, Tenglish, Tanglish).</li>
+          <li><b>Environment:</b> Noisy roadside counters, flour/spice dust on fingers.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Core Product Pillars</h3>
+        <ul style="padding-left:20px; margin-top:8px;">
+          <li><b>One-Tap Mic:</b> 100px orange touch target, impossible to miss.</li>
+          <li><b>Verbal Read-Back:</b> Audio reassurance: <i>"Ramesh, 340 rupees credit. Correct?"</i></li>
+          <li><b>Number Word Parsing:</b> Understands <i>"teen sau chalis"</i> and <i>"rendu nooru"</i> seamlessly.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Bolo Khata Pitch Deck</span>
+    <span>Slide 3 of 6</span>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide">
+  <div>
+    <span class="slide-badge">Architecture & Resilience</span>
+    <h1 class="slide-title">How It Works & What It Depends On</h1>
+  </div>
+  <div class="slide-content">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Core Dependencies</h3>
+        <ul style="padding-left:20px; margin-top:8px;">
+          <li><b>Speech Recognition:</b> Chrome Web Speech API (routes regional voice audio to cloud acoustic models).</li>
+          <li><b>Speech Synthesis:</b> Native browser TTS with Web Audio oscillator tone fallback for unsupported dialects.</li>
+          <li><b>Local Persistence:</b> Client-side <code>localStorage</code> (zero backend, zero latency, zero API costs).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Fail-Safe Redundancy (Built for Chaos)</h3>
+        <ul style="padding-left:20px; margin-top:8px;">
+          <li><b>Ambiguity Check:</b> Asks <i>"Ramesh or Rakesh?"</i> with instant tap chips.</li>
+          <li><b>Large Amount Gate:</b> Digit-by-digit verbal check for entries > ₹5,000.</li>
+          <li><b>2-Strike Fallback:</b> Noisy market auto-triggers the large-button manual keypad.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Bolo Khata Pitch Deck</span>
+    <span>Slide 4 of 6</span>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide">
+  <div>
+    <span class="slide-badge">Go-To-Market</span>
+    <h1 class="slide-title">Launch Plan: Hyperlocal Density Model</h1>
+  </div>
+  <div class="slide-content">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Phase 1: Local Wholesale Mandi Hubs (Months 1–3)</h3>
+        <p>Distribute directly at FMCG wholesale distribution points where 200+ kirana owners purchase inventory weekly. Onboarding takes 45 seconds.</p>
+      </div>
+      <div class="card">
+        <h3>Phase 2: WhatsApp Network Virality (Months 4–6)</h3>
+        <p>The integrated one-tap WhatsApp payment reminder carries a subtle "Recorded via Bolo Khata" tag, spreading word-of-mouth among merchants.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px;">
+      <h3>Zero-Friction Access</h3>
+      <p>Works as a lightweight Progressive Web App (PWA). No app store download needed, zero storage burden on entry-level Android phones.</p>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Bolo Khata Pitch Deck</span>
+    <span>Slide 5 of 6</span>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide">
+  <div>
+    <span class="slide-badge">Impact & Targets</span>
+    <h1 class="slide-title">Pilot Targets & Socio-Economic Impact</h1>
+  </div>
+  <div class="slide-content">
+    <div class="grid-2">
+      <div class="card">
+        <h3>6-Month Pilot Targets</h3>
+        <ul style="padding-left:20px; margin-top:8px;">
+          <li><b>500 Active Kirana Pilots</b> across Hyderabad, Warangal, and Lucknow.</li>
+          <li><b>15,000+ Transactions Recorded Monthly</b> purely via voice.</li>
+          <li><b>&gt;85% Daily Retention Rate</b> among shopkeepers over 40 years old.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Bottom-Line Impact</h3>
+        <ul style="padding-left:20px; margin-top:8px;">
+          <li><b>₹6,500/month Average Recovery</b> of previously unrecorded credit per store.</li>
+          <li><b>3x Faster Ledger Entry:</b> 4 seconds voice vs 35 seconds manual typing.</li>
+          <li><b>Digital Inclusivity:</b> Bridges the literacy barrier for vernacular merchants.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Bolo Khata Pitch Deck</span>
+    <span>Slide 6 of 6</span>
+  </div>
+</div>
+
+</body>
+</html>

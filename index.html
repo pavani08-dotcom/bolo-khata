@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>बोलो खाता | Bolo Khata - Voice Ledger for Kirana</title>
+  <style>
+    :root {
+      --primary: #0f6b45;
+      --primary-light: #e8f5e9;
+      --primary-dark: #0a4d31;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --bg: #f8faf8;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,0.15);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #e5ece6;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    #app-container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0,0,0,0.12);
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand-text h1 {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-pill-btn {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Main Scroll Area */
+    main {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      padding-bottom: 90px;
+    }
+
+    /* Mic Hero Section */
+    .mic-hero-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .mic-status-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      min-height: 24px;
+    }
+
+    .mic-status-label.active {
+      color: var(--accent);
+      animation: pulseText 1.5s infinite;
+    }
+
+    .mic-button-wrapper {
+      position: relative;
+      margin: 10px 0 16px 0;
+    }
+
+    .mic-btn {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      color: white;
+      font-size: 44px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      z-index: 2;
+    }
+
+    .mic-btn:active {
+      transform: scale(0.94);
+      background: var(--accent-hover);
+    }
+
+    .mic-pulse-ring {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      right: -10px;
+      bottom: -10px;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .is-listening .mic-pulse-ring {
+      animation: ripple 1.6s infinite ease-out;
+    }
+
+    .is-listening .mic-btn {
+      background: #ea580c;
+      animation: pulseBtn 1.2s infinite alternate;
+    }
+
+    @keyframes ripple {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    @keyframes pulseBtn {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.06); }
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .live-transcript-box {
+      width: 100%;
+      background: #f1f5f9;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--text-main);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 500;
+      border: 1px dashed #cbd5e1;
+    }
+
+    .voice-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    /* Safety Net & Quick Tools */
+    .quick-actions-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .tool-btn {
+      flex: 1;
+      min-height: 52px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tool-btn:active {
+      background: var(--primary-light);
+    }
+
+    .type-safety-box {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 10px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .type-safety-box input {
+      flex: 1;
+      height: 48px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .type-safety-box input:focus {
+      border-color: var(--primary);
+    }
+
+    .type-safety-box button {
+      min-width: 70px;
+      height: 48px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Customer List Section */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .total-credit-pill {
+      font-size: 13px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .customer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .customer-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 64px;
+    }
+
+    .customer-card:active {
+      transform: translateY(1px);
+      border-color: var(--primary);
+    }
+
+    .cust-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .cust-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .cust-subtext {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .cust-balance-box {
+      text-align: right;
+    }
+
+    .cust-amount {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--danger);
+    }
+
+    .cust-amount.cleared {
+      color: var(--primary);
+    }
+
+    .cust-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #b91c1c;
+    }
+
+    /* Footer Utility Links */
+    .footer-links {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 4px;
+      font-size: 12px;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    /* Confirmation Overlay & Modals */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.7);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px 24px 0 0;
+      padding: 24px 20px 32px 20px;
+      box-shadow: var(--shadow-lg);
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: slideUp 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .confirm-title {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .confirm-card-big {
+      background: var(--primary-light);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .confirm-card-big.payment-mode {
+      background: #eff6ff;
+      border-color: #2563eb;
+    }
+
+    .confirm-name {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .confirm-amount {
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      letter-spacing: -1px;
+    }
+
+    .confirm-card-big.payment-mode .confirm-amount {
+      color: #1d4ed8;
+    }
+
+    .confirm-type-pill {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 20px;
+      background: var(--primary);
+      color: white;
+      text-transform: uppercase;
+    }
+
+    .confirm-card-big.payment-mode .confirm-type-pill {
+      background: #2563eb;
+    }
+
+    .confirm-items {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .voice-feedback-banner {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 14px;
+      color: #9a3412;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .confirm-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .btn-large {
+      min-height: 62px;
+      border-radius: 16px;
+      font-size: 19px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-yes {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 14px rgba(15, 107, 69, 0.35);
+    }
+
+    .btn-yes:active {
+      background: var(--primary-dark);
+    }
+
+    .btn-no {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 2px solid var(--danger);
+    }
+
+    .btn-no:active {
+      background: #fca5a5;
+    }
+
+    /* Green Saved Banner */
+    .toast-banner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      width: 90%;
+      max-width: 400px;
+      background: #15803d;
+      color: white;
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-lg);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 200;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Keypad Modal */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .keypad-key {
+      min-height: 56px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .keypad-key:active {
+      background: #e2e8f0;
+    }
+
+    .chip-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0;
+      margin-bottom: 8px;
+    }
+
+    .chip-btn {
+      padding: 8px 14px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      padding: 10px;
+      text-align: center;
+      font-weight: 800;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .mode-tab.active.credit {
+      background: var(--danger);
+      color: white;
+    }
+
+    .mode-tab.active.payment {
+      background: #2563eb;
+      color: white;
+    }
+
+    .display-screen {
+      background: #0f172a;
+      color: #38bdf8;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: right;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* Self Test & Reminder list styles */
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .history-item:last-child { border-bottom: none; }
+
+    .whatsapp-btn {
+      background: #25d366;
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 2px 6px rgba(37, 211, 102, 0.4);
+    }
+
+    .test-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 11px;
+    }
+    .test-pass { background: #dcfce7; color: #166534; }
+    .test-fail { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+
+<div id="app-container">
+  <!-- Top App Bar -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">बोल</div>
+      <div class="brand-text">
+        <h1 id="lbl-app-title">बोलो खाता</h1>
+        <p id="lbl-app-tagline">Voice Udhaar Ledger</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="lang-pill-btn" id="btn-lang-toggle" onclick="openLanguageModal()">
+        <span id="current-lang-code">हिन्दी</span> ▾
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Scrollable Content -->
+  <main>
+    <!-- Mic Hero Section -->
+    <div class="mic-hero-card" id="mic-card">
+      <div class="mic-status-label" id="mic-status-text">माइक दबाकर बोलें (Tap mic to speak)</div>
+      
+      <div class="mic-button-wrapper">
+        <div class="mic-pulse-ring"></div>
+        <button class="mic-btn" id="btn-main-mic" onclick="handleMicTap()" aria-label="Start Voice Recording">
+          🎙️
+        </button>
+      </div>
+
+      <div class="live-transcript-box" id="transcript-display">
+        "Ramesh ko 340 rupaye udhaar"
+      </div>
+
+      <div class="voice-hint" id="voice-example-hint">
+        💡 उदा: "रमेश को 340 रुपये उधार" या "सुरेश ने 200 दिए"
+      </div>
+    </div>
+
+    <!-- Quick Tools (Month-end & Type Safety Net) -->
+    <div class="quick-actions-row">
+      <button class="tool-btn" onclick="openRemindersModal()">
+        📅 <span id="lbl-month-reminders">महीना अंत तगादा (Reminders)</span>
+      </button>
+      <button class="tool-btn" onclick="openKeypadModal()">
+        🔢 <span id="lbl-keypad-mode">कीपैड (Keypad)</span>
+      </button>
+    </div>
+
+    <!-- Type fallback safety net -->
+    <div class="type-safety-box">
+      <input type="text" id="manual-type-input" placeholder="Type sentence if noisy (उदा: रमेश 340 उधार)">
+      <button onclick="handleManualTypeSubmit()" id="btn-type-submit">चेक</button>
+    </div>
+
+    <!-- Customer Ledger Section -->
+    <div class="section-header">
+      <div class="section-title" id="lbl-customer-list-title">ग्राहकों का खाता (Khata)</div>
+      <div class="total-credit-pill" id="lbl-total-outstanding">कुल बाकी: ₹3,400</div>
+    </div>
+
+    <div class="customer-list" id="customer-list-container">
+      <!-- Injected dynamically -->
+    </div>
+
+    <!-- Footer Links: Self Test & Reset -->
+    <div class="footer-links">
+      <button onclick="runParserSelfTest()">⚙️ Run Parser Self-Test</button>
+      <button onclick="resetDemoData()">🔄 Reset Demo Data</button>
+    </div>
+  </main>
+</div>
+
+<!-- ================= MODALS & SHEETS ================= -->
+
+<!-- 1. Language Selection Modal -->
+<div class="modal-backdrop" id="modal-language">
+  <div class="modal-sheet">
+    <div class="confirm-title">भाषा चुनें / SELECT LANGUAGE</div>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <button class="btn-large" style="background:#0f6b45; color:white;" onclick="selectLanguage('hi-IN')">
+        🇮🇳 हिन्दी (Hindi)
+      </button>
+      <button class="btn-large" style="background:#0f6b45; color:white;" onclick="selectLanguage('te-IN')">
+        🇮🇳 తెలుగు (Telugu)
+      </button>
+      <button class="btn-large" style="background:#0f6b45; color:white;" onclick="selectLanguage('ta-IN')">
+        🇮🇳 தமிழ் (Tamil)
+      </button>
+      <button class="btn-large" style="background:#0f6b45; color:white;" onclick="selectLanguage('en-IN')">
+        🇮🇳 English (Indian)
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Voice Confirmation Card Sheet -->
+<div class="modal-backdrop" id="modal-confirm">
+  <div class="modal-sheet">
+    <div class="confirm-title" id="confirm-sheet-heading">पुष्टि करें (Confirm Entry)</div>
+    
+    <div class="confirm-card-big" id="confirm-card-element">
+      <div class="confirm-type-pill" id="confirm-type-badge">उधार (CREDIT)</div>
+      <div class="confirm-name" id="confirm-customer-name">Ramesh</div>
+      <div class="confirm-amount" id="confirm-amount-digits">₹340</div>
+      <div class="confirm-items" id="confirm-items-detail">2 kilo chawal</div>
+    </div>
+
+    <div class="voice-feedback-banner" id="confirm-spoken-prompt">
+      🔊 "रमेश, 340 रुपये उधार। सही है?"
+    </div>
+
+    <div class="mic-status-label active" id="confirm-listening-indicator" style="text-align: center;">
+      🎙️ उत्तर की प्रतीक्षा ("हाँ" या "नहीं" बोलें...)
+    </div>
+
+    <div class="confirm-btn-grid">
+      <button class="btn-large btn-no" onclick="handleConfirmationDecision(false)">
+        ❌ <span id="lbl-btn-no">नहीं (No)</span>
+      </button>
+      <button class="btn-large btn-yes" onclick="handleConfirmationDecision(true)">
+        ✅ <span id="lbl-btn-yes">हाँ (Yes)</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Disambiguation Modal ("Ramesh or Rakesh?") -->
+<div class="modal-backdrop" id="modal-disambiguate">
+  <div class="modal-sheet">
+    <div class="confirm-title" id="lbl-disambiguate-title">कौन सा ग्राहक? (Which customer?)</div>
+    <div style="font-size:16px; font-weight:700; text-align:center; color:var(--text-muted); margin-bottom:8px;" id="disambiguate-prompt-text">
+      दो नाम मिले, किसे चुनना है?
+    </div>
+    <div id="disambiguate-options-container" style="display:flex; flex-direction:column; gap:10px;">
+      <!-- Big buttons injected dynamically -->
+    </div>
+    <button class="btn-large btn-no" style="margin-top:10px;" onclick="closeModal('modal-disambiguate')">
+      रद्द करें (Cancel)
+    </button>
+  </div>
+</div>
+
+<!-- 4. Balance Query Result Sheet -->
+<div class="modal-backdrop" id="modal-balance-sheet">
+  <div class="modal-sheet">
+    <div class="confirm-title">खाता विवरण (Account Balance)</div>
+    <div class="confirm-card-big">
+      <div class="confirm-name" id="balance-query-name">Ramesh</div>
+      <div class="confirm-amount" id="balance-query-amount">₹1,240</div>
+      <div class="confirm-type-pill" style="background:#b45309;" id="balance-query-status">कुल बाकी (Owed)</div>
+    </div>
+    
+    <div style="font-size:14px; font-weight:800; margin-top:8px;">पिछले 3 लेनदेन (Last 3 entries):</div>
+    <div id="balance-query-history" style="background:#f1f5f9; padding:10px; border-radius:12px;">
+      <!-- Last 3 entries -->
+    </div>
+
+    <button class="btn-large btn-yes" style="width:100%;" onclick="closeModal('modal-balance-sheet')">
+      ठीक है (OK)
+    </button>
+  </div>
+</div>
+
+<!-- 5. Month-End WhatsApp Reminders Modal -->
+<div class="modal-backdrop" id="modal-reminders">
+  <div class="modal-sheet">
+    <div class="confirm-title">📅 महीना अंत तगादा (WhatsApp Reminders)</div>
+    <p style="font-size:13px; color:var(--text-muted); text-align:center;">
+      जिनका उधार बाकी है, उन्हें एक क्लिक में व्हाट्सएप संदेश भेजें:
+    </p>
+    <div id="reminders-list-container" style="display:flex; flex-direction:column; gap:10px; max-height:50vh; overflow-y:auto;">
+      <!-- List with WhatsApp links -->
+    </div>
+    <button class="btn-large btn-no" onclick="closeModal('modal-reminders')">
+      बंद करें (Close)
+    </button>
+  </div>
+</div>
+
+<!-- 6. Tap-Only Keypad Modal (Fallback) -->
+<div class="modal-backdrop" id="modal-keypad">
+  <div class="modal-sheet">
+    <div class="confirm-title">🔢 कीपैड एंट्री (Tap-Only Entry)</div>
+    
+    <!-- Customer chips -->
+    <div style="font-size:12px; font-weight:700; color:var(--text-muted);">1. ग्राहक चुनें (Select Customer):</div>
+    <div class="chip-scroll" id="keypad-customer-chips">
+      <!-- Injected -->
+    </div>
+
+    <!-- Mode Toggle: Credit vs Payment -->
+    <div class="mode-toggle">
+      <div class="mode-tab active credit" id="tab-credit" onclick="setKeypadMode('credit')">उधार (Credit Given)</div>
+      <div class="mode-tab" id="tab-payment" onclick="setKeypadMode('payment')">जमा (Payment Got)</div>
+    </div>
+
+    <!-- Digital Display -->
+    <div class="display-screen" id="keypad-screen">₹0</div>
+
+    <!-- Keypad -->
+    <div class="keypad-grid">
+      <button class="keypad-key" onclick="pressKeypad('1')">1</button>
+      <button class="keypad-key" onclick="pressKeypad('2')">2</button>
+      <button class="keypad-key" onclick="pressKeypad('3')">3</button>
+      <button class="keypad-key" onclick="pressKeypad('4')">4</button>
+      <button class="keypad-key" onclick="pressKeypad('5')">5</button>
+      <button class="keypad-key" onclick="pressKeypad('6')">6</button>
+      <button class="keypad-key" onclick="pressKeypad('7')">7</button>
+      <button class="keypad-key" onclick="pressKeypad('8')">8</button>
+      <button class="keypad-key" onclick="pressKeypad('9')">9</button>
+      <button class="keypad-key" onclick="pressKeypad('C')" style="color:var(--danger)">C</button>
+      <button class="keypad-key" onclick="pressKeypad('0')">0</button>
+      <button class="keypad-key" onclick="pressKeypad('00')">00</button>
+    </div>
+
+    <div class="confirm-btn-grid" style="margin-top:10px;">
+      <button class="btn-large btn-no" onclick="closeModal('modal-keypad')">रद्द करें</button>
+      <button class="btn-large btn-yes" onclick="submitKeypadEntry()">दर्ज करें (Save)</button>
+    </div>
+  </div>
+</div>
+
+<!-- 7. Self-Test Result Modal -->
+<div class="modal-backdrop" id="modal-selftest">
+  <div class="modal-sheet">
+    <div class="confirm-title">⚙️ Parser Self-Test Results</div>
+    <div id="selftest-output" style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+      <!-- Results populated by runParserSelfTest() -->
+    </div>
+    <button class="btn-large btn-yes" style="margin-top:12px;" onclick="closeModal('modal-selftest')">
+      Close Test
+    </button>
+  </div>
+</div>
+
+<!-- Floating Green Saved Banner -->
+<div class="toast-banner" id="toast-banner">
+  <span style="font-size:24px;">✅</span>
+  <span id="toast-msg">सफलतापूर्वक सहेजा गया! (Saved)</span>
+</div>
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+/**
+ * BOLO KHATA - Core Application Logic
+ * Single file implementation: Parser, Speech Recognition, Speech Synthesis, UI State & Persistence.
+ */
+
+/* ----------------------------------------------------
+   1. TRANSLATIONS & VOCABULARY DICTIONARIES
+   ---------------------------------------------------- */
+const TRANSLATIONS = {
+  'hi-IN': {
+    codeName: 'हिन्दी',
+    appTitle: 'बोलो खाता',
+    tagline: 'किराना वॉइस खाता',
+    tapToSpeak: 'माइक दबाकर बोलें (Tap mic to speak)',
+    listening: 'सुन रहे हैं... बोलिए (Listening...)',
+    processing: 'समझ रहे हैं... (Processing...)',
+    sayAgain: 'कृपया दोबारा बोलिए (Please say that again)',
+    khataTitle: 'ग्राहकों का खाता (Khata)',
+    remindersBtn: 'महीना अंत तगादा',
+    keypadBtn: 'कीपैड एंट्री',
+    creditLabel: 'उधार (Credit)',
+    paymentLabel: 'जमा (Payment)',
+    yes: 'हाँ (Yes)',
+    no: 'नहीं (No)',
+    confirmHeading: 'पुष्टि करें',
+    disambiguateTitle: 'कौन सा ग्राहक?',
+    newCustPrompt: 'नया ग्राहक {name}। खाता में जोड़ें?',
+    confirmCreditSpeech: '{name}, {amount} रुपये उधार। सही है?',
+    confirmPaymentSpeech: '{name}, {amount} रुपये जमा। सही है?',
+    highAmountWarning: 'ध्यान दें: बड़ी रकम। {digits} रुपये। क्या आप पक्का दर्ज करना चाहते हैं?',
+    savedDone: 'हो गया। {name} पर अब {balance} रुपये बाकी हैं।',
+    paymentDone: 'हो गया। {name} का बकाया अब {balance} रुपये है।',
+    balanceSpeech: '{name} पर {balance} रुपये बाकी हैं।',
+    balanceZeroSpeech: '{name} का कोई बकाया नहीं है। हिसाब बराबर है।',
+    exampleHint: '💡 उदा: "रमेश को 340 रुपये उधार" या "सुरेश ने 200 दिए"',
+    whatsappMsg: 'नमस्ते {name} जी, आपकी दुकान का बकाया ₹{amount} है। कृपया समय पर भुगतान करें। धन्यवाद! - बोलो किराना'
+  },
+  'te-IN': {
+    codeName: 'తెలుగు',
+    appTitle: 'బోలో ఖాతా',
+    tagline: 'కిరాణా వాయిస్ లెడ్జర్',
+    tapToSpeak: 'మైక్ నొక్కి మాట్లాడండి',
+    listening: 'వింటున్నాము... చెప్పండి (Listening...)',
+    processing: 'ప్రాసెస్ చేస్తున్నాము...',
+    sayAgain: 'దయచేసి మళ్లీ చెప్పండి',
+    khataTitle: 'కస్టమర్ల ఖాతా',
+    remindersBtn: 'నెలాఖరు రిమైండర్లు',
+    keypadBtn: 'కీప్యాడ్ ఎంట్రీ',
+    creditLabel: 'అప్పు (Credit)',
+    paymentLabel: 'జమ (Payment)',
+    yes: 'అవును (Yes)',
+    no: 'కాదు (No)',
+    confirmHeading: 'ధృవీకరించండి',
+    disambiguateTitle: 'ఏ కస్టమర్?',
+    newCustPrompt: 'కొత్త కస్టమర్ {name}. ఖాతాలో చేర్చాలా?',
+    confirmCreditSpeech: '{name}, {amount} రూపాయలు అప్పు. సరైనదేనా?',
+    confirmPaymentSpeech: '{name}, {amount} రూపాయలు జమ. సరైనదేనా?',
+    highAmountWarning: 'గమనిక: పెద్ద మొత్తం. {digits} రూపాయలు. మళ్లీ నిర్ధారించండి?',
+    savedDone: 'పూర్తయింది. {name} ఇంకా {balance} రూపాయలు ఇవ్వాలి.',
+    paymentDone: 'పూర్తయింది. {name} బకాయి ఇప్పుడు {balance} రూపాయలు.',
+    balanceSpeech: '{name} బాకీ {balance} రూపాయలు.',
+    balanceZeroSpeech: '{name} కి ఎటువంటి బాకీ లేదు. లెక్క సరిపోయింది.',
+    exampleHint: '💡 ఉదా: "రమేష్ కి 340 రూపాయలు అప్పు" లేదా "సురేష్ 200 ఇచ్చారు"',
+    whatsappMsg: 'నమస్కారం {name} గారు, మీ కిరాణా దుకాణం బకాయి ₹{amount}. దయచేసి చెల్లించండి. ధన్యవాదాలు! - బోలో కిరాణా'
+  },
+  'ta-IN': {
+    codeName: 'தமிழ்',
+    appTitle: 'போலோ காதா',
+    tagline: 'கிரானா குரல் லெட்ஜர்',
+    tapToSpeak: 'மைக்கை அழுத்தி பேசவும்',
+    listening: 'கேட்கிறது... சொல்லுங்கள் (Listening...)',
+    processing: 'செயலாக்குகிறது...',
+    sayAgain: 'தயவுசெய்து மீண்டும் சொல்லுங்கள்',
+    khataTitle: 'வாடிக்கையாளர் கணக்கு',
+    remindersBtn: 'மாத இறுதி நினைவூட்டல்',
+    keypadBtn: 'விசைப்பலகை',
+    creditLabel: 'கடன் (Credit)',
+    paymentLabel: 'வரவு (Payment)',
+    yes: 'ஆம் (Yes)',
+    no: 'இல்லை (No)',
+    confirmHeading: 'உறுதிப்படுத்தவும்',
+    disambiguateTitle: 'எந்த வாடிக்கையாளர்?',
+    newCustPrompt: 'புதிய வாடிக்கையாளர் {name}. சேர்க்கவா?',
+    confirmCreditSpeech: '{name}, {amount} ரூபாய் கடன். சரியா?',
+    confirmPaymentSpeech: '{name}, {amount} ரூபாய் வரவு. சரியா?',
+    highAmountWarning: 'கவனம்: பெரிய தொகை. {digits} ரூபாய். மீண்டும் உறுதிப்படுத்தவும்?',
+    savedDone: 'முடிந்தது. {name} இப்போது {balance} ரூபாய் தர வேண்டும்.',
+    paymentDone: 'முடிந்தது. {name} மீதி இருப்பு இப்போது {balance} ரூபாய்.',
+    balanceSpeech: '{name} தர வேண்டிய கடன் {balance} ரூபாய்.',
+    balanceZeroSpeech: '{name} கடன் ஏதும் இல்லை. கணக்கு முடிந்தது.',
+    exampleHint: '💡 எ.கா: "ரமேஷ் 340 ரூபாய் கடன்" அல்லது "சுரேஷ் 200 கட்டினார்"',
+    whatsappMsg: 'வணக்கம் {name}, தங்களின் மளிகைக் கடை பாக்கித் தொகை ₹{amount}. தயவுசெய்து செலுத்தவும். நன்றி! - போலோ கிரானா'
+  },
+  'en-IN': {
+    codeName: 'English',
+    appTitle: 'Bolo Khata',
+    tagline: 'Voice Udhaar Ledger',
+    tapToSpeak: 'Tap mic and speak',
+    listening: 'Listening... speak now',
+    processing: 'Processing speech...',
+    sayAgain: 'Please say that again',
+    khataTitle: 'Customer Ledger (Khata)',
+    remindersBtn: 'Month-end Reminders',
+    keypadBtn: 'Keypad Entry',
+    creditLabel: 'Credit Given',
+    paymentLabel: 'Payment Got',
+    yes: 'Yes (Correct)',
+    no: 'No (Cancel)',
+    confirmHeading: 'Confirm Entry',
+    disambiguateTitle: 'Which Customer?',
+    newCustPrompt: 'New customer {name}. Add to khata?',
+    confirmCreditSpeech: '{name}, {amount} rupees credit. Correct?',
+    confirmPaymentSpeech: '{name}, {amount} rupees payment received. Correct?',
+    highAmountWarning: 'Warning: large amount. {digits} rupees. Please confirm again.',
+    savedDone: 'Done. {name} now owes {balance} rupees.',
+    paymentDone: 'Done. {name} remaining balance is {balance} rupees.',
+    balanceSpeech: '{name} owes {balance} rupees.',
+    balanceZeroSpeech: '{name} has zero balance. All settled.',
+    exampleHint: '💡 Ex: "Ramesh ko 340 rupaye udhaar" or "Lakshmi paid 200"',
+    whatsappMsg: 'Hello {name}, your pending store balance is ₹{amount}. Kindly settle at your earliest convenience. Thank you! - Bolo Kirana'
+  }
+};
+
+/* Parsing Keyword Lists */
+const VOCABULARY = {
+  creditKeywords: [
+    'udhaar', 'udhar', 'udar', 'baaki', 'baki', 'credit', 'bakaya', 'appu', 'kadan', 'kadhan', 'dena'
+  ],
+  paymentKeywords: [
+    'diye', 'diya', 'de diya', 'mila', 'jama', 'paid', 'received', 'ichharu', 'ichadu', 'icharu', 'kattaaru', 'kattaru', 'thanthaar', 'koduthaar', 'aaya'
+  ],
+  balanceKeywords: [
+    'kitna baaki', 'kitna baki', 'kitna hai', 'balance entha', 'balance evvalavu', 'balance', 'hisab', 'khata', 'entha undi', 'how much'
+  ],
+  yesKeywords: [
+    'haan', 'ha', 'sahi', 'theek hai', 'thik hai', 'sahi hai', 'avunu', 'sare', 'aama', 'aam', 'sari', 'yes', 'yep', 'correct', 'ok', 'okay'
+  ],
+  noKeywords: [
+    'nahi', 'nahin', 'na', 'nako', 'kaadu', 'voddhu', 'illai', 'vendaam', 'no', 'nope', 'cancel', 'galat'
+  ]
+};
+
+/* Multi-language Number Word Map */
+const NUMBER_WORDS = {
+  // Hindi
+  'ek': 1, 'do': 2, 'teen': 3, 'char': 4, 'chaar': 4, 'paanch': 5, 'panch': 5,
+  'chhah': 6, 'che': 6, 'saat': 7, 'aath': 8, 'nau': 9, 'das': 10,
+  'gyarah': 11, 'barah': 12, 'terah': 13, 'chaudah': 14, 'pandrah': 15,
+  'solah': 16, 'satrah': 17, 'atharah': 18, 'unnis': 19, 'bees': 20,
+  'tees': 30, 'chalis': 40, 'pachaas': 50, 'pachas': 50, 'saath': 60,
+  'sattar': 70, 'assi': 80, 'nabbe': 90, 'sau': 100, 'hazaar': 1000, 'hazar': 1000, 'lakh': 100000,
+  
+  // Telugu
+  'okati': 1, 'rendu': 2, 'moodu': 3, 'naalugu': 4, 'aidu': 5, 'aaru': 6,
+  'yedu': 7, 'enimidi': 8, 'tommidi': 9, 'padi': 10, 'padakondu': 11,
+  'pannendu': 12, 'iravai': 20, 'muppai': 30, 'nalabai': 40, 'yaabai': 50,
+  'aravai': 60, 'debbai': 70, 'yenabai': 80, 'tombhai': 90, 'nooru': 100,
+  'vandha': 100, 'veyyi': 1000, 'laksha': 100000,
+
+  // Tamil
+  'onnu': 1, 'rendu_ta': 2, 'moonu': 3, 'naalu': 4, 'anju': 5,
+  'ezhu': 7, 'ettu': 8, 'ombadhu': 9, 'patthu': 10, 'pathinonnu': 11,
+  'pannirendu': 12, 'irubadhu': 20, 'muppadhu': 30, 'naarpadhu': 40,
+  'aimbadhu': 50, 'arupadhu': 60, 'ezhubadhu': 70, 'enbadhu': 80,
+  'thonnooru': 90, 'aayiram': 1000, 'latcham': 100000,
+
+  // English
+  'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6,
+  'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10, 'eleven': 11, 'twelve': 12,
+  'thirteen': 13, 'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17,
+  'eighteen': 18, 'nineteen': 19, 'twenty': 20, 'thirty': 30, 'forty': 40,
+  'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90,
+  'hundred': 100, 'thousand': 1000
+};
+
+/* ----------------------------------------------------
+   2. APPLICATION STATE & PERSISTENCE
+   ---------------------------------------------------- */
+const STORAGE_KEYS = {
+  LANG: 'bolo_khata_lang',
+  CUSTOMERS: 'bolo_khata_customers',
+  ENTRIES: 'bolo_khata_entries'
+};
+
+const DEFAULT_CUSTOMERS = [
+  { id: 'c1', name: 'Ramesh', balance: 900, history: [{ type: 'credit', amount: 900, items: 'Rice & Oil', date: '28 Nov' }] },
+  { id: 'c2', name: 'Lakshmi', balance: 1100, history: [{ type: 'credit', amount: 1100, items: 'Atta & Sugar', date: '27 Nov' }] },
+  { id: 'c3', name: 'Anitha', balance: 600, history: [{ type: 'credit', amount: 600, items: 'Dal & Spices', date: '29 Nov' }] },
+  { id: 'c4', name: 'Rakesh', balance: 450, history: [{ type: 'credit', amount: 450, items: 'Milk & Bread', date: '26 Nov' }] },
+  { id: 'c5', name: 'Suresh', balance: 350, history: [{ type: 'credit', amount: 350, items: 'Soap & Tea', date: '29 Nov' }] }
+];
+
+let appState = {
+  currentLang: 'hi-IN',
+  customers: [],
+  isListening: false,
+  consecutiveFailures: 0,
+  pendingEntry: null,
+  waitingForConfirmation: false,
+  confirmationTimeoutTimer: null,
+  highAmountSecondPass: false,
+  keypadSelectedCustomerId: null,
+  keypadSelectedMode: 'credit',
+  keypadAmountStr: '0'
+};
+
+/* ----------------------------------------------------
+   3. SPEECH PARSER & NUMBER CONVERTER FUNCTIONS
+   ---------------------------------------------------- */
+
+/**
+ * Normalizes spoken number words or compounds into a clean integer.
+ * Examples:
+ * "teen sau chalis" -> 340
+ * "rendu nooru" -> 200
+ * "340 rupaye" -> 340
+ */
+function extractNumberFromWords(tokens) {
+  let total = 0;
+  let currentGroup = 0;
+  let foundAnyNumber = false;
+
+  for (let i = 0; i < tokens.length; i++) {
+    const rawTok = tokens[i].toLowerCase().replace(/[^a-z0-9]/g, '');
+    
+    // Check if token is already pure digits
+    if (/^\d+$/.test(rawTok)) {
+      const num = parseInt(rawTok, 10);
+      return num; // Direct number token
+    }
+
+    // Check against number word vocabulary
+    const val = NUMBER_WORDS[rawTok];
+    if (val !== undefined) {
+      foundAnyNumber = true;
+      if (val === 100 || val === 1000 || val === 100000) {
+        if (currentGroup === 0) currentGroup = 1;
+        currentGroup = currentGroup * val;
+        total += currentGroup;
+        currentGroup = 0;
+      } else {
+        currentGroup += val;
+      }
+    }
+  }
+
+  total += currentGroup;
+  return foundAnyNumber && total > 0 ? total : null;
+}
+
+/**
+ * Levenshtein distance for fuzzy matching customer names.
+ */
+function levenshteinDistance(a, b) {
+  const s1 = a.toLowerCase().trim();
+  const s2 = b.toLowerCase().trim();
+  const m = s1.length, n = s2.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (s1[i - 1] === s2[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1];
+      } else {
+        dp[i][j] = 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+      }
+    }
+  }
+  return dp[m][n];
+}
+
+/**
+ * Matches a name token against known customers.
+ * Returns { exact: customer, closeMatches: [customers], isNew: boolean }
+ */
+function matchCustomerName(candidateName) {
+  if (!candidateName) return { customer: null, closeMatches: [], isNew: false };
+  const cleanCandidate = candidateName.toLowerCase().trim();
+  
+  // Exact or direct prefix match
+  for (const c of appState.customers) {
+    const cClean = c.name.toLowerCase();
+    if (cClean === cleanCandidate || cClean.startsWith(cleanCandidate) || cleanCandidate.startsWith(cClean)) {
+      return { customer: c, closeMatches: [c], isNew: false };
+    }
+  }
+
+  // Fuzzy match using edit distance
+  const scored = appState.customers.map(c => ({
+    customer: c,
+    dist: levenshteinDistance(cleanCandidate, c.name)
+  })).sort((a, b) => a.dist - b.dist);
+
+  // If top candidate has distance <= 2, it is a very good match
+  if (scored.length > 0 && scored[0].dist <= 2) {
+    // Check if second candidate is equally close (e.g. Ramesh vs Rakesh)
+    if (scored.length > 1 && scored[1].dist <= 2) {
+      return {
+        customer: null,
+        closeMatches: [scored[0].customer, scored[1].customer],
+        isNew: false
+      };
+    }
+    return { customer: scored[0].customer, closeMatches: [scored[0].customer], isNew: false };
+  }
+
+  // Not matched: Treat as new customer name
+  const capitalized = cleanCandidate.charAt(0).toUpperCase() + cleanCandidate.slice(1);
+  return { customer: { id: 'new_' + Date.now(), name: capitalized, balance: 0, history: [] }, closeMatches: [], isNew: true };
+}
+
+/**
+ * Primary Core Speech Parser
+ * Parses natural mixed-language sentences into actionable credit/payment/balance objects.
+ */
+function parseVoiceTranscript(sentence) {
+  if (!sentence || typeof sentence !== 'string') {
+    return { success: false, reason: 'empty_transcript' };
+  }
+
+  const cleanText = sentence.trim();
+  const lowerText = cleanText.toLowerCase();
+  const tokens = lowerText.split(/\s+/);
+
+  // 1. Check for Balance Query Intent
+  const isBalanceQuery = VOCABULARY.balanceKeywords.some(kw => lowerText.includes(kw));
+  if (isBalanceQuery) {
+    // Extract customer name (first word or before 'ka'/'ki'/'balance')
+    let candidate = tokens[0];
+    const matchRes = matchCustomerName(candidate);
+    return {
+      success: true,
+      type: 'balance_query',
+      customerMatch: matchRes,
+      rawText: cleanText
+    };
+  }
+
+  // 2. Identify Entry Type (Credit vs Payment)
+  let type = 'credit'; // Default to credit if ambiguous
+  const hasPaymentWord = VOCABULARY.paymentKeywords.some(kw => lowerText.includes(kw));
+  const hasCreditWord = VOCABULARY.creditKeywords.some(kw => lowerText.includes(kw));
+
+  if (hasPaymentWord && !hasCreditWord) {
+    type = 'payment';
+  } else if (hasCreditWord) {
+    type = 'credit';
+  }
+
+  // 3. Extract Amount (Supports digits like "340" and native words like "teen sau chalis")
+  // First search for explicit digit regex
+  let amount = null;
+  const digitMatch = cleanText.match(/\b\d{1,7}\b/);
+  if (digitMatch) {
+    amount = parseInt(digitMatch[0], 10);
+  } else {
+    // Word-based number parsing
+    amount = extractNumberFromWords(tokens);
+  }
+
+  if (!amount || isNaN(amount) || amount <= 0) {
+    return { success: false, reason: 'amount_not_found', rawText: cleanText };
+  }
+
+  // 4. Extract Customer Name
+  // Typically the first 1-2 words in Indian Kirana phrases ("Ramesh ko...", "Lakshmi ne...", "Suresh 340")
+  let nameToken = tokens[0];
+  // Filter out filler words if spoken first
+  const fillers = ['arre', 'bhai', 'bolo', 'hello', 'likho', 'entry'];
+  if (fillers.includes(nameToken) && tokens.length > 1) {
+    nameToken = tokens[1];
+  }
+
+  const nameMatchResult = matchCustomerName(nameToken);
+
+  // 5. Extract optional Items mentioned (e.g. "2 kilo chawal", "tel", "doodh")
+  let items = '';
+  const itemKeywords = ['chawal', 'rice', 'tel', 'oil', 'doodh', 'milk', 'shakkar', 'sugar', 'atta', 'daal', 'dal', 'soap', 'chai', 'tea', 'biscuit'];
+  for (const item of itemKeywords) {
+    if (lowerText.includes(item)) {
+      items = items ? `${items}, ${item}` : item;
+    }
+  }
+
+  return {
+    success: true,
+    type: type,
+    amount: amount,
+    customerMatch: nameMatchResult,
+    items: items,
+    rawText: cleanText
+  };
+}
+
+/* ----------------------------------------------------
+   4. WEB SPEECH RECOGNITION & SYNTHESIS ENGINE
+   ---------------------------------------------------- */
+let speechRecognizer = null;
+let audioContext = null;
+
+function initAudioContext() {
+  if (!audioContext) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) audioContext = new AudioCtx();
+  }
+}
+
+/**
+ * Fallback tone generator when voice is missing or speech synthesis fails.
+ */
+function playChime(freq = 587.33, type = 'sine', duration = 0.25) {
+  try {
+    initAudioContext();
+    if (!audioContext) return;
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+    gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+    osc.start();
+    osc.stop(audioContext.currentTime + duration);
+  } catch (e) {
+    console.warn('Audio chime error:', e);
+  }
+}
+
+/**
+ * Text-to-Speech speaking function with multi-language voice selection
+ * and Web Audio chime fallback for Telugu/Tamil if native voice is absent.
+ */
+function speakUtterance(text, onCompleteCallback) {
+  if (!('speechSynthesis' in window)) {
+    playChime(660);
+    if (onCompleteCallback) onCompleteCallback();
+    return;
+  }
+
+  // Cancel any ongoing speech
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = appState.currentLang;
+  utterance.rate = 0.95;
+
+  // Try to find matching regional voice
+  const voices = window.speechSynthesis.getVoices();
+  const matchedVoice = voices.find(v => v.lang === appState.currentLang || v.lang.startsWith(appState.currentLang.split('-')[0]));
+  if (matchedVoice) {
+    utterance.voice = matchedVoice;
+  }
+
+  let callbackCalled = false;
+  const finish = () => {
+    if (!callbackCalled) {
+      callbackCalled = true;
+      if (onCompleteCallback) onCompleteCallback();
+    }
+  };
+
+  utterance.onend = finish;
+  utterance.onerror = (err) => {
+    console.warn('SpeechSynthesis error, falling back to chime:', err);
+    playChime(500);
+    finish();
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
+/**
+ * Initializes and starts SpeechRecognition
+ */
+function startListening(mode = 'primary') {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showToast('SpeechRecognition not supported. Opening Keypad mode.');
+    openKeypadModal();
+    return;
+  }
+
+  if (speechRecognizer) {
+    try { speechRecognizer.abort(); } catch (e) {}
+  }
+
+  speechRecognizer = new SpeechRecognition();
+  speechRecognizer.lang = appState.currentLang;
+  speechRecognizer.interimResults = false;
+  speechRecognizer.maxAlternatives = 1;
+
+  setMicVisualState(true, getT('listening'));
+  appState.isListening = true;
+
+  speechRecognizer.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    document.getElementById('transcript-display').textContent = `"${transcript}"`;
+    appState.consecutiveFailures = 0; // Reset failure counter on success
+
+    if (mode === 'primary') {
+      processPrimaryTranscript(transcript);
+    } else if (mode === 'confirmation') {
+      processConfirmationAnswer(transcript);
+    }
+  };
+
+  speechRecognizer.onerror = (event) => {
+    console.warn('SpeechRecognition error:', event.error);
+    setMicVisualState(false, getT('tapToSpeak'));
+    appState.isListening = false;
+
+    if (mode === 'primary') {
+      appState.consecutiveFailures++;
+      if (appState.consecutiveFailures >= 2) {
+        speakUtterance(getT('sayAgain'), () => {
+          openKeypadModal();
+        });
+      } else {
+        speakUtterance(getT('sayAgain'));
+      }
+    }
+  };
+
+  speechRecognizer.onend = () => {
+    if (mode === 'primary') {
+      setMicVisualState(false, getT('tapToSpeak'));
+      appState.isListening = false;
+    }
+  };
+
+  try {
+    speechRecognizer.start();
+  } catch (err) {
+    console.error('Recognizer start failed:', err);
+    setMicVisualState(false, getT('tapToSpeak'));
+  }
+}
+
+function stopListening() {
+  if (speechRecognizer) {
+    try { speechRecognizer.stop(); } catch (e) {}
+  }
+  setMicVisualState(false, getT('tapToSpeak'));
+  appState.isListening = false;
+}
+
+function setMicVisualState(active, labelText) {
+  const micCard = document.getElementById('mic-card');
+  const label = document.getElementById('mic-status-text');
+  label.textContent = labelText;
+  if (active) {
+    micCard.classList.add('is-listening');
+    label.classList.add('active');
+  } else {
+    micCard.classList.remove('is-listening');
+    label.classList.remove('active');
+  }
+}
+
+/* ----------------------------------------------------
+   5. WORKFLOW & TRANSACTION EXECUTION
+   ---------------------------------------------------- */
+
+function handleMicTap() {
+  if (appState.isListening) {
+    stopListening();
+  } else {
+    startListening('primary');
+  }
+}
+
+function handleManualTypeSubmit() {
+  const input = document.getElementById('manual-type-input');
+  const text = input.value.trim();
+  if (!text) return;
+  document.getElementById('transcript-display').textContent = `"${text}"`;
+  input.value = '';
+  processPrimaryTranscript(text);
+}
+
+/**
+ * Handles incoming primary transcript from voice or type input
+ */
+function processPrimaryTranscript(text) {
+  setMicVisualState(false, getT('processing'));
+  const parseResult = parseVoiceTranscript(text);
+
+  if (!parseResult.success) {
+    speakUtterance(getT('sayAgain'));
+    setMicVisualState(false, getT('sayAgain'));
+    return;
+  }
+
+  // Handle Balance Query
+  if (parseResult.type === 'balance_query') {
+    handleBalanceQuery(parseResult);
+    return;
+  }
+
+  // Handle Ambiguity (e.g. Ramesh vs Rakesh)
+  if (parseResult.customerMatch.closeMatches.length > 1) {
+    showDisambiguationSheet(parseResult.customerMatch.closeMatches, parseResult);
+    return;
+  }
+
+  // Handle New Customer
+  if (parseResult.customerMatch.isNew) {
+    promptNewCustomer(parseResult.customerMatch.customer, parseResult);
+    return;
+  }
+
+  // Ready for confirmation
+  triggerConfirmationFlow({
+    customer: parseResult.customerMatch.customer,
+    amount: parseResult.amount,
+    type: parseResult.type,
+    items: parseResult.items || ''
+  });
+}
+
+/**
+ * Triggers the Large Confirmation Card and reads it aloud
+ */
+function triggerConfirmationFlow(entryData) {
+  appState.pendingEntry = entryData;
+  appState.waitingForConfirmation = true;
+
+  // Check for unusual amount (> 5000 or > 5x customer balance)
+  const isLargeAmount = entryData.amount > 5000 || (entryData.customer.balance > 0 && entryData.amount >= entryData.customer.balance * 5);
+  appState.isHighAmount = isLargeAmount;
+
+  // Populate Confirmation UI
+  document.getElementById('confirm-customer-name').textContent = entryData.customer.name;
+  document.getElementById('confirm-amount-digits').textContent = `₹${entryData.amount.toLocaleString('en-IN')}`;
+  document.getElementById('confirm-items-detail').textContent = entryData.items || 'सामान्य सामान (General Kirana)';
+  
+  const cardElem = document.getElementById('confirm-card-element');
+  const badgeElem = document.getElementById('confirm-type-badge');
+
+  if (entryData.type === 'payment') {
+    cardElem.classList.add('payment-mode');
+    badgeElem.textContent = getT('paymentLabel');
+  } else {
+    cardElem.classList.remove('payment-mode');
+    badgeElem.textContent = getT('creditLabel');
+  }
+
+  openModal('modal-confirm');
+
+  // Spoken Prompt
+  let speechText = '';
+  if (isLargeAmount && !appState.highAmountSecondPass) {
+    const digitSpoken = String(entryData.amount).split('').join(' ');
+    speechText = getT('highAmountWarning').replace('{digits}', digitSpoken);
+  } else {
+    const tmpl = entryData.type === 'payment' ? getT('confirmPaymentSpeech') : getT('confirmCreditSpeech');
+    speechText = tmpl.replace('{name}', entryData.customer.name).replace('{amount}', entryData.amount);
+  }
+
+  document.getElementById('confirm-spoken-prompt').textContent = `🔊 "${speechText}"`;
+
+  // Read aloud, then immediately listen for answer with NO extra tap
+  speakUtterance(speechText, () => {
+    startListening('confirmation');
+    startConfirmationTimeout();
+  });
+}
+
+/**
+ * 6-Second Safety Timeout for Confirmation
+ * If no response within 6s, repeats question once. If still no response in 6s, cancels safely.
+ */
+let timeoutRetriedOnce = false;
+function startConfirmationTimeout() {
+  clearTimeout(appState.confirmationTimeoutTimer);
+  timeoutRetriedOnce = false;
+
+  appState.confirmationTimeoutTimer = setTimeout(() => {
+    if (!appState.waitingForConfirmation) return;
+    
+    if (!timeoutRetriedOnce) {
+      timeoutRetriedOnce = true;
+      speakUtterance(getT('sayAgain'), () => {
+        startListening('confirmation');
+      });
+      // Set second 6s timeout
+      appState.confirmationTimeoutTimer = setTimeout(() => {
+        if (appState.waitingForConfirmation) {
+          handleConfirmationDecision(false); // Safe cancel
+        }
+      }, 6000);
+    } else {
+      handleConfirmationDecision(false);
+    }
+  }, 6000);
+}
+
+function clearConfirmationTimeout() {
+  clearTimeout(appState.confirmationTimeoutTimer);
+  appState.confirmationTimeoutTimer = null;
+}
+
+/**
+ * Processes confirmation answer ("Yes" / "No")
+ */
+function processConfirmationAnswer(transcript) {
+  clearConfirmationTimeout();
+  const text = transcript.toLowerCase().trim();
+
+  const isYes = VOCABULARY.yesKeywords.some(kw => text.includes(kw));
+  const isNo = VOCABULARY.noKeywords.some(kw => text.includes(kw));
+
+  if (isYes) {
+    // If high amount and needs second confirmation
+    if (appState.isHighAmount && !appState.highAmountSecondPass) {
+      appState.highAmountSecondPass = true;
+      speakUtterance("Are you sure? Please say yes one more time.", () => {
+        startListening('confirmation');
+        startConfirmationTimeout();
+      });
+      return;
+    }
+    handleConfirmationDecision(true);
+  } else if (isNo) {
+    handleConfirmationDecision(false);
+  } else {
+    // Ambiguous response: repeat question
+    speakUtterance(getT('sayAgain'), () => {
+      startListening('confirmation');
+      startConfirmationTimeout();
+    });
+  }
+}
+
+/**
+ * Commits the transaction or cancels safely
+ */
+function handleConfirmationDecision(accepted) {
+  clearConfirmationTimeout();
+  stopListening();
+  closeModal('modal-confirm');
+  appState.waitingForConfirmation = false;
+  appState.highAmountSecondPass = false;
+
+  if (!accepted) {
+    appState.pendingEntry = null;
+    showToast('रद्द किया गया (Cancelled - Nothing saved)');
+    return;
+  }
+
+  const entry = appState.pendingEntry;
+  if (!entry) return;
+
+  // Commit transaction to database
+  commitTransaction(entry.customer, entry.amount, entry.type, entry.items);
+  appState.pendingEntry = null;
+}
+
+function commitTransaction(customer, amount, type, items) {
+  // Check if customer exists in state, if not add them
+  let targetCust = appState.customers.find(c => c.id === customer.id);
+  if (!targetCust) {
+    targetCust = {
+      id: customer.id,
+      name: customer.name,
+      balance: 0,
+      history: []
+    };
+    appState.customers.push(targetCust);
+  }
+
+  if (type === 'credit') {
+    targetCust.balance += amount;
+  } else {
+    targetCust.balance = Math.max(0, targetCust.balance - amount);
+  }
+
+  const newHistItem = {
+    type: type,
+    amount: amount,
+    items: items || (type === 'credit' ? 'उधार' : 'जमा'),
+    date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+  };
+  targetCust.history.unshift(newHistItem);
+
+  saveStateToStorage();
+  renderCustomerList();
+
+  // Show Green Banner & Speak Feedback
+  showToast(type === 'credit' ? `सहेजा: ${targetCust.name} +₹${amount}` : `जमा: ${targetCust.name} -₹${amount}`);
+
+  const speechDone = (type === 'credit' ? getT('savedDone') : getT('paymentDone'))
+    .replace('{name}', targetCust.name)
+    .replace('{balance}', targetCust.balance.toLocaleString('en-IN'));
+
+  speakUtterance(speechDone);
+}
+
+/* ----------------------------------------------------
+   6. BALANCE QUERY & DISAMBIGUATION HANDLERS
+   ---------------------------------------------------- */
+function handleBalanceQuery(parseResult) {
+  const cust = parseResult.customerMatch.customer;
+  if (!cust) {
+    speakUtterance('ग्राहक नहीं मिला (Customer not found)');
+    return;
+  }
+
+  document.getElementById('balance-query-name').textContent = cust.name;
+  document.getElementById('balance-query-amount').textContent = `₹${cust.balance.toLocaleString('en-IN')}`;
+  
+  const historyBox = document.getElementById('balance-query-history');
+  historyBox.innerHTML = '';
+  
+  if (cust.history && cust.history.length > 0) {
+    cust.history.slice(0, 3).forEach(h => {
+      const row = document.createElement('div');
+      row.className = 'history-item';
+      row.innerHTML = `
+        <span><b>${h.date}</b>: ${h.items || h.type}</span>
+        <span style="font-weight:800; color:${h.type === 'credit' ? 'var(--danger)' : 'var(--primary)'}">
+          ${h.type === 'credit' ? '+' : '-'}₹${h.amount}
+        </span>
+      `;
+      historyBox.appendChild(row);
+    });
+  } else {
+    historyBox.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">कोई पूर्व लेनदेन नहीं</div>';
+  }
+
+  openModal('modal-balance-sheet');
+
+  const speechText = cust.balance > 0
+    ? getT('balanceSpeech').replace('{name}', cust.name).replace('{balance}', cust.balance)
+    : getT('balanceZeroSpeech').replace('{name}', cust.name);
+
+  speakUtterance(speechText);
+}
+
+function showDisambiguationSheet(candidates, originalParse) {
+  const container = document.getElementById('disambiguate-options-container');
+  container.innerHTML = '';
+  
+  const prompt = `Did you mean ${candidates[0].name} or ${candidates[1].name}?`;
+  document.getElementById('disambiguate-prompt-text').textContent = prompt;
+
+  candidates.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'btn-large';
+    btn.style.background = 'var(--primary-light)';
+    btn.style.color = 'var(--primary-dark)';
+    btn.style.border = '2px solid var(--primary)';
+    btn.innerHTML = `👤 <b>${c.name}</b> (बाकी: ₹${c.balance})`;
+    btn.onclick = () => {
+      closeModal('modal-disambiguate');
+      triggerConfirmationFlow({
+        customer: c,
+        amount: originalParse.amount,
+        type: originalParse.type,
+        items: originalParse.items
+      });
+    };
+    container.appendChild(btn);
+  });
+
+  openModal('modal-disambiguate');
+  speakUtterance(prompt);
+}
+
+function promptNewCustomer(newCust, originalParse) {
+  const prompt = getT('newCustPrompt').replace('{name}', newCust.name);
+  if (confirm(prompt)) {
+    triggerConfirmationFlow({
+      customer: newCust,
+      amount: originalParse.amount,
+      type: originalParse.type,
+      items: originalParse.items
+    });
+  }
+}
+
+/* ----------------------------------------------------
+   7. TAP-ONLY KEYPAD MODE (FAIL-SAFE)
+   ---------------------------------------------------- */
+function openKeypadModal() {
+  appState.keypadAmountStr = '0';
+  updateKeypadDisplay();
+  
+  // Render customer chips
+  const chipsContainer = document.getElementById('keypad-customer-chips');
+  chipsContainer.innerHTML = '';
+  
+  appState.customers.forEach((c, idx) => {
+    const chip = document.createElement('button');
+    chip.className = `chip-btn ${idx === 0 ? 'active' : ''}`;
+    chip.textContent = c.name;
+    chip.onclick = () => {
+      document.querySelectorAll('.chip-btn').forEach(el => el.classList.remove('active'));
+      chip.classList.add('active');
+      appState.keypadSelectedCustomerId = c.id;
+    };
+    chipsContainer.appendChild(chip);
+    if (idx === 0) appState.keypadSelectedCustomerId = c.id;
+  });
+
+  openModal('modal-keypad');
+}
+
+function setKeypadMode(mode) {
+  appState.keypadSelectedMode = mode;
+  const tabCr = document.getElementById('tab-credit');
+  const tabPy = document.getElementById('tab-payment');
+  if (mode === 'credit') {
+    tabCr.className = 'mode-tab active credit';
+    tabPy.className = 'mode-tab';
+  } else {
+    tabCr.className = 'mode-tab';
+    tabPy.className = 'mode-tab active payment';
+  }
+}
+
+function pressKeypad(key) {
+  if (key === 'C') {
+    appState.keypadAmountStr = '0';
+  } else {
+    if (appState.keypadAmountStr === '0') {
+      appState.keypadAmountStr = key;
+    } else if (appState.keypadAmountStr.length < 7) {
+      appState.keypadAmountStr += key;
+    }
+  }
+  updateKeypadDisplay();
+}
+
+function updateKeypadDisplay() {
+  document.getElementById('keypad-screen').textContent = `₹${parseInt(appState.keypadAmountStr, 10).toLocaleString('en-IN')}`;
+}
+
+function submitKeypadEntry() {
+  const amt = parseInt(appState.keypadAmountStr, 10);
+  if (!amt || amt <= 0) {
+    alert('कृपया सही राशि दर्ज करें');
+    return;
+  }
+  const cust = appState.customers.find(c => c.id === appState.keypadSelectedCustomerId) || appState.customers[0];
+  closeModal('modal-keypad');
+
+  // Route through same confirmation card
+  triggerConfirmationFlow({
+    customer: cust,
+    amount: amt,
+    type: appState.keypadSelectedMode,
+    items: 'कीपैड एंट्री'
+  });
+}
+
+/* ----------------------------------------------------
+   8. MONTH-END WHATSAPP REMINDERS
+   ---------------------------------------------------- */
+function openRemindersModal() {
+  const container = document.getElementById('reminders-list-container');
+  container.innerHTML = '';
+
+  const owingCusts = appState.customers.filter(c => c.balance > 0);
+
+  if (owingCusts.length === 0) {
+    container.innerHTML = '<div style="text-align:center; padding:20px; font-weight:700; color:var(--primary);">सबका हिसाब चुकता है! 🎉</div>';
+  } else {
+    owingCusts.forEach(c => {
+      const msgTmpl = getT('whatsappMsg').replace('{name}', c.name).replace('{amount}', c.balance.toLocaleString('en-IN'));
+      const encodedMsg = encodeURIComponent(msgTmpl);
+      const waUrl = `https://wa.me/?text=${encodedMsg}`;
+
+      const card = document.createElement('div');
+      card.className = 'customer-card';
+      card.innerHTML = `
+        <div class="cust-info">
+          <div class="cust-name">${c.name}</div>
+          <div class="cust-subtext" style="color:var(--danger); font-weight:700;">बाकी: ₹${c.balance.toLocaleString('en-IN')}</div>
+        </div>
+        <a href="${waUrl}" target="_blank" class="whatsapp-btn">
+          💬 WhatsApp
+        </a>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  openModal('modal-reminders');
+}
+
+/* ----------------------------------------------------
+   9. SELF-TEST SUITE
+   ---------------------------------------------------- */
+function runParserSelfTest() {
+  const testCases = [
+    { input: "Ramesh ko 340 rupaye udhaar", expectedName: "Ramesh", expectedAmt: 340, expectedType: "credit" },
+    { input: "Lakshmi ne 200 diye", expectedName: "Lakshmi", expectedAmt: 200, expectedType: "payment" },
+    { input: "Suresh ko teen sau chalis rupaye udhaar", expectedName: "Suresh", expectedAmt: 340, expectedType: "credit" },
+    { input: "Anitha ko rendu nooru udhaar", expectedName: "Anitha", expectedAmt: 200, expectedType: "credit" },
+    { input: "Ramesh ka kitna baaki hai", expectedName: "Ramesh", expectedType: "balance_query" }
+  ];
+
+  const resultsBox = document.getElementById('selftest-output');
+  resultsBox.innerHTML = '';
+  console.log('=== BOLO KHATA PARSER SELF-TEST ===');
+
+  testCases.forEach((tc, idx) => {
+    const res = parseVoiceTranscript(tc.input);
+    let passed = false;
+
+    if (tc.expectedType === 'balance_query') {
+      passed = res.success && res.type === 'balance_query' && res.customerMatch.customer && res.customerMatch.customer.name.toLowerCase() === tc.expectedName.toLowerCase();
+    } else {
+      passed = res.success && res.type === tc.expectedType && res.amount === tc.expectedAmt && res.customerMatch.customer && res.customerMatch.customer.name.toLowerCase() === tc.expectedName.toLowerCase();
+    }
+
+    const row = document.createElement('div');
+    row.style.padding = '8px';
+    row.style.background = '#f8fafc';
+    row.style.borderRadius = '8px';
+    row.style.border = '1px solid #e2e8f0';
+    row.innerHTML = `
+      <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+        <b>#${idx + 1} "${tc.input}"</b>
+        <span class="test-badge ${passed ? 'test-pass' : 'test-fail'}">${passed ? 'PASS' : 'FAIL'}</span>
+      </div>
+      <div style="font-size:11px; color:#64748b;">
+        Parsed: Type: <b>${res.type}</b> | Cust: <b>${res.customerMatch?.customer?.name || 'N/A'}</b> | Amt: <b>₹${res.amount || 0}</b>
+      </div>
+    `;
+    resultsBox.appendChild(row);
+    console.log(`[Test #${idx + 1}] "${tc.input}" => ${passed ? 'PASS' : 'FAIL'}`, res);
+  });
+
+  openModal('modal-selftest');
+}
+
+/* ----------------------------------------------------
+   10. UI RENDERING & LOCALIZATION HELPERS
+   ---------------------------------------------------- */
+function getT(key) {
+  return TRANSLATIONS[appState.currentLang][key] || TRANSLATIONS['en-IN'][key] || key;
+}
+
+function selectLanguage(langCode) {
+  appState.currentLang = langCode;
+  localStorage.setItem(STORAGE_KEYS.LANG, langCode);
+  closeModal('modal-language');
+  applyTranslations();
+  showToast(`भाषा बदली: ${TRANSLATIONS[langCode].codeName}`);
+}
+
+function openLanguageModal() { openModal('modal-language'); }
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function showToast(msg) {
+  const toast = document.getElementById('toast-banner');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => { toast.classList.remove('show'); }, 3000);
+}
+
+function applyTranslations() {
+  const t = TRANSLATIONS[appState.currentLang];
+  document.getElementById('current-lang-code').textContent = t.codeName;
+  document.getElementById('lbl-app-title').textContent = t.appTitle;
+  document.getElementById('lbl-app-tagline').textContent = t.tagline;
+  document.getElementById('mic-status-text').textContent = t.tapToSpeak;
+  document.getElementById('voice-example-hint').textContent = t.exampleHint;
+  document.getElementById('lbl-customer-list-title').textContent = t.khataTitle;
+  document.getElementById('lbl-month-reminders').textContent = t.remindersBtn;
+  document.getElementById('lbl-keypad-mode').textContent = t.keypadBtn;
+  document.getElementById('lbl-btn-yes').textContent = t.yes;
+  document.getElementById('lbl-btn-no').textContent = t.no;
+  document.getElementById('confirm-sheet-heading').textContent = t.confirmHeading;
+  document.getElementById('lbl-disambiguate-title').textContent = t.disambiguateTitle;
+}
+
+function renderCustomerList() {
+  const container = document.getElementById('customer-list-container');
+  container.innerHTML = '';
+
+  // Sort descending by highest balance
+  const sorted = [...appState.customers].sort((a, b) => b.balance - a.balance);
+  let totalOutstanding = 0;
+
+  sorted.forEach(c => {
+    totalOutstanding += c.balance;
+    const card = document.createElement('div');
+    card.className = 'customer-card';
+    card.onclick = () => {
+      // Tap to see balance
+      handleBalanceQuery({ customerMatch: { customer: c } });
+    };
+
+    const isCleared = c.balance === 0;
+    card.innerHTML = `
+      <div class="cust-info">
+        <div class="cust-name">${c.name}</div>
+        <div class="cust-subtext">${c.history.length} लेनदेन (Tap for history)</div>
+      </div>
+      <div class="cust-balance-box">
+        <div class="cust-amount ${isCleared ? 'cleared' : ''}">₹${c.balance.toLocaleString('en-IN')}</div>
+        <div class="cust-tag" style="color:${isCleared ? 'var(--primary)' : 'var(--danger)'}">
+          ${isCleared ? 'चुका दिया' : 'बाकी (Owed)'}
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  document.getElementById('lbl-total-outstanding').textContent = `कुल बाकी: ₹${totalOutstanding.toLocaleString('en-IN')}`;
+}
+
+function saveStateToStorage() {
+  localStorage.setItem(STORAGE_KEYS.CUSTOMERS, JSON.stringify(appState.customers));
+}
+
+function resetDemoData() {
+  if (confirm('रीसेट करें? सभी डेमो डेटा वापस आ जाएगा।')) {
+    localStorage.removeItem(STORAGE_KEYS.CUSTOMERS);
+    appState.customers = JSON.parse(JSON.stringify(DEFAULT_CUSTOMERS));
+    saveStateToStorage();
+    renderCustomerList();
+    showToast('डेमो डेटा रीसेट हो गया!');
+  }
+}
+
+/* ----------------------------------------------------
+   11. INITIALIZATION ON LAUNCH
+   ---------------------------------------------------- */
+window.addEventListener('DOMContentLoaded', () => {
+  // 1. Language check
+  const savedLang = localStorage.getItem(STORAGE_KEYS.LANG);
+  if (savedLang && TRANSLATIONS[savedLang]) {
+    appState.currentLang = savedLang;
+  } else {
+    // First Launch: Show 4 big language buttons modal
+    openLanguageModal();
+  }
+
+  // 2. Load Customers
+  const savedCust = localStorage.getItem(STORAGE_KEYS.CUSTOMERS);
+  if (savedCust) {
+    try {
+      appState.customers = JSON.parse(savedCust);
+    } catch (e) {
+      appState.customers = JSON.parse(JSON.stringify(DEFAULT_CUSTOMERS));
+    }
+  } else {
+    appState.customers = JSON.parse(JSON.stringify(DEFAULT_CUSTOMERS));
+    saveStateToStorage();
+  }
+
+  // 3. Render UI
+  applyTranslations();
+  renderCustomerList();
+
+  // Expose parser self-test on window for test automation
+  window.runParserSelfTest = runParserSelfTest;
+});
+</script>
+</body>
+</html>
